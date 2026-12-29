@@ -16,9 +16,12 @@ export async function exportBackup(json: string): Promise<boolean> {
   if (!uris || uris.length === 0) {
     return false;
   }
-  const file = fs.openSync(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
-  fs.writeSync(file.fd, json);
-  fs.closeSync(file.fd);
+  const file: fs.File = await fs.open(uris[0], fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+  try {
+    await fs.write(file.fd, json);
+  } finally {
+    await fs.close(file.fd);
+  }
   return true;
 }
 
